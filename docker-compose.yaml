@@ -1,0 +1,39 @@
+services:
+  sharelatex:
+    image: fifof16/sharelatex-with-texlive-full:5.2.1
+    container_name: overleaf
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "8080:80"
+    environment:
+      OVERLEAF_APP_NAME: Overleaf Local
+      OVERLEAF_MONGO_URL: mongodb://mongo/sharelatex?replicaSet=overleaf
+      OVERLEAF_REDIS_HOST: redis
+      OVERLEAF_SITE_URL: http://localhost:8080
+      OVERLEAF_EMAIL_FROM_ADDRESS: noreply@localhost
+      OVERLEAF_ADMIN_EMAIL: admin@localhost
+    volumes:
+      - overleaf_data:/var/lib/overleaf
+
+  mongo:
+    image: mongo:6
+    container_name: overleaf-mongo
+    restart: unless-stopped
+    command: mongod --replSet overleaf --bind_ip_all
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:6.2
+    container_name: overleaf-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  overleaf_data:
+  mongo_data:
+  redis_data:
